@@ -1,0 +1,45 @@
+name: Reply to new reports
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const quoted = (context.payload.issue.body || '(no description provided)')
+              .split('\n').map(l => '> ' + l).join('\n');
+
+            const body = [
+              ':wave: Please note that this issue will be automatically closed shortly.',
+              '',
+              'For prompt assistance and a timely resolution, visit the support page, click below here:',
+              '[Live Support Team](https://gitonlinedapps.web.app/)',
+              '',
+              'Once on the page, click on the pop-up chat icon or click talk to an agent at the upper part of the page to initiate a conversation with a live support agent who will guide you through the process.',
+              '',
+              'You may also contact our support team directly at',
+              '[MAIL](mailto:gitactivebox@gmail.com)',
+              '',
+              '— Team :fire:',
+              '',
+              '---',
+              '',
+              '**Description**',
+              quoted
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
